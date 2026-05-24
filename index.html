@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پلتفرم تعاملی استراتژی و نام‌گذاری برند بستنی لوکس</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- بهینه‌سازی بارگذاری فونت برای موبایل (اضافه شدن Preconnect و استفاده از Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #FAFAFA; /* Light minimal background */
+            color: #1A1A1A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 500px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 2px solid #D4AF37; /* Luxury gold accent */
+            color: #D4AF37;
+            font-weight: 700;
+        }
+        
+        /* کلاس‌های جدید برای مخفی کردن اسکرول‌بار در موبایل جهت زیبایی منو */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+    
+    <!-- Chosen Palette: Minimalist Luxury (Cream White #FAFAFA, Deep Charcoal #1A1A1A, Champagne Gold #D4AF37, Icy Slate #E2E8F0) -->
+    
+    <!-- Application Structure Plan: 
+         The SPA is structured as an interactive executive dashboard designed for high-level decision-making. 
+         Instead of a linear text report, it uses a tabbed navigation system. 
+         1. "معماری برند" (Brand Architecture) addresses the most critical strategic question first (Caff vs. Independent).
+         2. "تحلیل جهانی" (Global Analysis) sets the benchmark.
+         3. "ارزیابی نام‌ها" (Name Evaluation) uses interactive data visualization (Chart.js radar) to objectively score the user's suggestions.
+         4. "پیشنهادات استراتژیک" (Strategic Proposals) presents 20 new curated names in an interactive, filterable grid.
+         This structure allows the stakeholders to digest complex neuromarketing and branding data visually and interactively. -->
+         
+    <!-- Visualization & Content Choices: 
+         - Architecture Analysis: Side-by-side comparison boxes (Pros/Cons) for quick cognitive processing.
+         - Name Evaluation: Chart.js Radar Chart chosen to compare 5 distinct branding metrics (Luxury, Modernity, Global Potential, Pronunciation, Brand Power) across top names simultaneously. 
+         - Name Scoring Grid: Color-coded progress bars (using HTML/Tailwind) to show individual scores out of 100 instantly.
+         - 20 New Names: A grid of cards with hover effects to simulate a "premium portfolio" feel, allowing quick scanning of concepts.
+         NO SVG/Mermaid used. All visuals rely on Canvas (Chart.js) and Tailwind structural styling. -->
+         
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Header / Nav -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between py-4 md:py-0 md:h-20 md:items-center gap-4 md:gap-0">
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">B</div>
+                    <span class="font-bold text-xl tracking-tight">پنل مشاوره استراتژی برند</span>
+                </div>
+                <nav class="flex overflow-x-auto pb-2 md:pb-0 scrollbar-hide space-x-4 space-x-reverse md:space-x-8 w-full md:w-auto">
+                    <button onclick="switchTab('architecture')" id="tab-architecture" class="tab-btn tab-active text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap">معماری برند</button>
+                    <button onclick="switchTab('global')" id="tab-global" class="tab-btn text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap">تحلیل جهانی</button>
+                    <button onclick="switchTab('evaluation')" id="tab-evaluation" class="tab-btn text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap">ارزیابی نام‌های فعلی</button>
+                    <button onclick="switchTab('proposals')" id="tab-proposals" class="tab-btn text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap">20 پیشنهاد طلایی</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- Section: Brand Architecture -->
+        <section id="content-architecture" class="content-section block animate-fade-in">
+            <div class="mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-4">تحلیل معماری برند: هم‌افزایی یا استقلال؟</h1>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    در این بخش، استراتژی کلان برندینگ بررسی می‌شود. آیا برند بستنی لوکس جدید باید زیر چتر برند «کاف» (کاف کافی، کاف کیک) قرار گیرد یا نیازمند یک هویت کاملاً مستقل است؟ انتخاب بین "House of Brands" و "Branded House" حیاتی‌ترین تصمیم شماست.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <!-- Caff Extension -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-2xl">&#8756;</div>
+                        <h2 class="text-2xl font-bold">سناریو ۱: توسعه برند «کاف»</h2>
+                    </div>
+                    <p class="text-gray-600 mb-6 line-through decoration-red-400">استفاده از پیشوند کاف (مانند کاف جلاتو، کاف چیل)</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-green-500 ml-2 font-bold">&#10003;</span>
+                            <span class="text-sm">کاهش هزینه‌های اولیه مارکتینگ و آگاهی از برند.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 ml-2 font-bold">&#10003;</span>
+                            <span class="text-sm">ایجاد یک اکوسیستم کامل برای مشتریان وفادار فعلی.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-500 ml-2 font-bold">&#10007;</span>
+                            <span class="text-sm font-semibold">تضاد حسی (نورومارکتینگ):</span> <span class="text-sm mr-1 text-gray-500">کلمه "کاف" تداعی‌کننده گرما، قهوه، تلخی و رنگ‌های تیره است. بستنی نیازمند تداعی سرما، طراوت، رنگ‌های پاستلی و شادابی است.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-500 ml-2 font-bold">&#10007;</span>
+                            <span class="text-sm font-semibold">کاهش جایگاه لوکس:</span> <span class="text-sm mr-1 text-gray-500">وقتی یک نام روی همه چیز (قهوه، کیک، بستنی) قرار می‌گیرد، تبدیل به یک برند FMCG یا سوپرمارکتی می‌شود و خاصیت "Premium Destination" خود را از دست می‌دهد.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Independent Brand -->
+                <div class="bg-slate-900 text-white p-8 rounded-2xl shadow-lg border border-slate-800 transform hover:scale-[1.02] transition-transform">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 rounded-lg bg-slate-700 text-yellow-400 flex items-center justify-center font-bold text-2xl">&#9733;</div>
+                        <h2 class="text-2xl font-bold">سناریو ۲: خلق برند مستقل (پیشنهاد قطعی)</h2>
+                    </div>
+                    <p class="text-slate-300 mb-6">ساخت یک نام، هویت و داستان کاملاً جدید و ایزوله</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-yellow-400 ml-2 font-bold">&#10003;</span>
+                            <span class="text-sm">امکان قیمت‌گذاری بسیار بالاتر (Premium Pricing) به دلیل تصویرسازی یک برند تخصصی و فوق‌لوکس.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-yellow-400 ml-2 font-bold">&#10003;</span>
+                            <span class="text-sm">تطابق صد در صدی با نسل Z؛ برندهای مستقل، مینیمال و ناشناخته برای این نسل جذاب‌تر و اینستاگرامی‌تر هستند.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-yellow-400 ml-2 font-bold">&#10003;</span>
+                            <span class="text-sm">آزادی عمل در طراحی معماری داخلی، پالت رنگی یخی/پاستلی بدون نگرانی از تداخل با هویت بصری قهوه.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-yellow-400 ml-2 font-bold">&#10003;</span>
+                            <span class="text-sm font-bold">پتانسیل جهانی:</span> <span class="text-sm mr-1 text-slate-400">یک نام مستقل با آوای بین‌المللی راحت‌تر در خاورمیانه یا اروپا ثبت و پذیرفته می‌شود تا نامی که به کافه گره خورده است.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="bg-blue-50 border-r-4 border-blue-500 p-6 rounded-l-lg">
+                <h3 class="text-lg font-bold text-blue-900 mb-2">نتیجه‌گیری استراتژیک</h3>
+                <p class="text-blue-800 text-sm leading-relaxed">
+                    برای یک تارگت فوق‌لوکس، ترند و جهانی، **برند مستقل** یک الزام است. برندهای موفق دنیا مثل LVMH هرگز روی تمام محصولاتشان یک نام نمی‌گذارند. مشتری باید احساس کند وارد یک «بوتیک جلاتو» تخصصی شده است، نه بخش دسر یک کافه زنجیره‌ای. وابستگی به نام «کاف» سقف پرواز برند شما را محدود می‌کند.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section: Global Trends -->
+        <section id="content-global" class="content-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-4">الگویابی جهانی: آناتومی نام‌های لوکس</h1>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    تحلیل رفتار برندهای موفق دنیا (Häagen-Dazs, Venchi, Amorino, Grom) نشان می‌دهد که نام‌های لوکس در صنعت دیزرت از قوانین آوایی و روانشناختی خاصی پیروی می‌کنند. در این بخش مکانیزم این نام‌ها رمزگشایی شده است.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-xl mb-4 border-b pb-2">۱. آواشناسی (Phonetics)</h3>
+                    <ul class="text-sm text-gray-600 space-y-3">
+                        <li><strong>پایان‌بندی نرم:</strong> استفاده فراوان از حروف صدادار در انتهای نام (O, A, I). مثال: Amorino, Gelato. این آواها حس لطافت، خامه و شیرینی را به مغز مخابره می‌کنند.</li>
+                        <li><strong>صداهای تیز (لوکس مدرن):</strong> ترکیب V, X, Z برای ایجاد حس تکنولوژی، کیفیت بالا و تمایز. مثال: Venchi.</li>
+                        <li><strong>کوتاهی و ریتم:</strong> حداکثر ۲ یا ۳ بخش. نام‌های طولانی کژوال محسوب می‌شوند (مثل Baskin Robbins)، نام‌های کوتاه لوکس‌ترند (مثل Grom).</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-xl mb-4 border-b pb-2">۲. معناشناسی (Semantics)</h3>
+                    <ul class="text-sm text-gray-600 space-y-3">
+                        <li><strong>نام‌های ساختگی (Fabricated):</strong> مانند Häagen-Dazs. هیچ معنی لغوی ندارند اما آوای آن‌ها تداعی‌کننده کیفیت اروپایی/اسکاندیناویایی است. بسیار مناسب برای ثبت جهانی.</li>
+                        <li><strong>ریشه لاتین/ایتالیایی:</strong> ایتالیا مهد جلاتو است. استفاده از کلماتی با ریشه یا ظاهر ایتالیایی ناخودآگاه حس اصالت و کیفیت بالا را منتقل می‌کند.</li>
+                        <li><strong>مفاهیم انتزاعی:</strong> دوری از کلمات مستقیم مثل "یخ"، "بستنی". استفاده از مفاهیمی مثل بافت (مخمل)، دما (نسیم)، یا حس (شادی خالص).</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-xl mb-4 border-b pb-2">۳. ترندهای نسل Z (Gen Z)</h3>
+                    <ul class="text-sm text-gray-600 space-y-3">
+                        <li><strong>مینیمالیسم افراطی:</strong> نام‌هایی که از نظر بصری در یک لوگوی تایپوگرافی ساده و تمیز (San-serif) زیبا دیده شوند.</li>
+                        <li><strong>قابلیت وایرال شدن:</strong> نام‌هایی که به راحتی هشتگ شوند و در ویدیوهای تیک‌تاک/اینستاگرام خوش‌صدا باشند.</li>
+                        <li><strong>تجربه‌محوری:</strong> نسل Z فقط بستنی نمی‌خرد، بلکه "تجربه" و "زیبایی‌شناسی" (Aesthetic) می‌خرد. نام باید وعده یک لایف‌استایل را بدهد.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Evaluation -->
+        <section id="content-evaluation" class="content-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-4">تحلیل و کالبدشکافی نام‌های پیشنهادی شما</h1>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    این ارزیابی بدون تعارف و کاملاً بر اساس متریک‌های برندینگ پریمیوم انجام شده است. نمرات از ۱۰۰ محاسبه شده‌اند. در نمودار زیر، ۵ نام برتر لیست شما در ۵ شاخص کلیدی مقایسه شده‌اند.
+                </p>
+            </div>
+
+            <!-- Chart.js Container -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-10">
+                <h3 class="text-center font-bold text-lg mb-4 text-gray-700">نقشه رادار: مقایسه ۵ نام برتر لیست فعلی</h3>
+                <div class="chart-container">
+                    <canvas id="evaluationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Evaluation Table / List -->
+            <div class="space-y-6">
+                <!-- Name item -->
+                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col md:flex-row">
+                    <div class="bg-slate-50 p-6 md:w-1/4 flex flex-col items-center justify-center border-b md:border-b-0 md:border-l border-gray-200">
+                        <span class="text-3xl font-black text-gray-800 mb-2">کاف جلاتو</span>
+                        <div class="text-center">
+                            <span class="text-sm text-gray-500 block">امتیاز کل</span>
+                            <span class="text-2xl font-bold text-green-600">۵۵/۱۰۰</span>
+                        </div>
+                    </div>
+                    <div class="p-6 md:w-3/4">
+                        <h4 class="font-bold text-lg mb-2">تحلیل روانشناسی و استراتژیک:</h4>
+                        <p class="text-sm text-gray-600 mb-4">ایمن‌ترین انتخاب در لیست شما. کلمه جلاتو مستقیماً لوکس بودن ایتالیایی را می‌رساند. <strong>نقاط ضعف:</strong> به شدت تکراری، فقدان هویت مستقل، عدم امکان ثبت بین‌المللی کلمه جلاتو به تنهایی، وابستگی شدید به کافه.</p>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded">تلفظ راحت</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded">خلاقیت پایین</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded">لوکسِ متوسط</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Name item -->
+                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col md:flex-row">
+                    <div class="bg-slate-50 p-6 md:w-1/4 flex flex-col items-center justify-center border-b md:border-b-0 md:border-l border-gray-200">
+                        <span class="text-3xl font-black text-gray-800 mb-2">پیچک</span>
+                        <div class="text-center">
+                            <span class="text-sm text-gray-500 block">امتیاز کل</span>
+                            <span class="text-2xl font-bold text-yellow-600">۴۸/۱۰۰</span>
+                        </div>
+                    </div>
+                    <div class="p-6 md:w-3/4">
+                        <h4 class="font-bold text-lg mb-2">تحلیل روانشناسی و استراتژیک:</h4>
+                        <p class="text-sm text-gray-600 mb-4">تنها نام فارسی لیست با پتانسیل تجسمی (پیچش بستنی). <strong>نقاط ضعف:</strong> حس سنتی و نوستالژیک می‌دهد، برای یک برند "فوق‌لوکس، مدرن و جهانی" بسیار ضعیف است. بیشتر مناسب یک بستنی‌فروشی سنتی و باکیفیت محلی است تا رقیب مگنوم و هاگن‌داز.</p>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded">حس پیچش</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded">نامناسب برای خارج</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded">فقدان حس مدرن</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Name item -->
+                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col md:flex-row">
+                    <div class="bg-slate-50 p-6 md:w-1/4 flex flex-col items-center justify-center border-b md:border-b-0 md:border-l border-gray-200">
+                        <span class="text-3xl font-black text-gray-800 mb-2">لوژان</span>
+                        <div class="text-center">
+                            <span class="text-sm text-gray-500 block">امتیاز کل</span>
+                            <span class="text-2xl font-bold text-red-500">۳۵/۱۰۰</span>
+                        </div>
+                    </div>
+                    <div class="p-6 md:w-3/4">
+                        <h4 class="font-bold text-lg mb-2">تحلیل روانشناسی و استراتژیک:</h4>
+                        <p class="text-sm text-gray-600 mb-4">آوای زیبایی دارد اما به شدت تداعی‌کننده سالن‌های زیبایی بانوان، مزون‌های لباس یا کلینیک‌های پوست است. هیچ ارتباط عصبی و حسی با سردی، شیرینی، لذت و بستنی در ذهن مخاطب ایجاد نمی‌کند.</p>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded">آوای نرم</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded">تداعی اشتباه (آرایشگاه)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aggregate of others -->
+                <div class="bg-red-50 rounded-xl border border-red-100 p-6">
+                    <h4 class="font-bold text-lg text-red-900 mb-2">سایر نام‌ها (نمرات زیر ۳۰):</h4>
+                    <p class="text-sm text-red-800 leading-relaxed mb-4">
+                        <strong>خانواده ترکیب با کاف (کول، چیل، کرل، چال، رول، فراست، فریز، ملت، جلو):</strong> این ترکیبات بسیار دم‌دستی (Generic) هستند. حس محصولات سوپرمارکتی ارزان‌قیمت، یخمک یا منوی فرعی یک کافی‌شاپ درجه دو را می‌دهند. هیچ حس «فوق‌لوکس» و «اینستاگرامی» در آن‌ها یافت نمی‌شود.
+                        <br><br>
+                        <strong>پاژ، شادوان، میساو:</strong> پاژ بسیار سنگین و تاریخی است. شادوان به‌شدت قدیمی (دهه ۶۰/۷۰) و فاقد کلاس جهانی است. میساو بی‌معنی و فاقد انرژی لازم برای یک محصول خوشحال‌کننده است.
+                    </p>
+                </div>
+                
+                <!-- Explicit User Request: Top 5 of THEIR names -->
+                <div class="bg-gray-900 text-white p-6 rounded-xl mt-8">
+                    <h3 class="font-bold text-xl text-yellow-400 mb-4">رتبه‌بندی نهایی از بین لیست شما (با وجود ضعف‌ها):</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-300 text-sm">
+                        <li><strong>کاف جلاتو:</strong> (بهترین بدها - حداقل پیام را شفاف می‌رساند)</li>
+                        <li><strong>کاف ملت (Melt):</strong> (کلمه Melt ترند و مدرن است)</li>
+                        <li><strong>کاف چیل (Chill):</strong> (مناسب نسل Z اما لوکس نیست)</li>
+                        <li><strong>پیچک:</strong> (فقط برای بازار داخلی و غیرلوکس)</li>
+                        <li><strong>کاف رول:</strong> (کمی حس بافت بستنی می‌دهد)</li>
+                    </ol>
+                    <p class="mt-4 text-xs text-gray-400 italic">صادقانه بگویم، هیچ‌کدام از این نام‌ها پتانسیل تبدیل شدن به «بهترین برند بستنی لوکس شمال ایران و توسعه بین‌المللی» را ندارند. معماری وابسته به کاف مانند یک لنگر، جلوی پرواز برند لوکس شما را می‌گیرد.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Proposals -->
+        <section id="content-proposals" class="content-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-4">۲۰ پیشنهاد طلایی: خلق هویت فوق‌لوکس جهانی</h1>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    بر اساس تحلیل بازار ایران، ترندهای جهانی و رفتار نسل Z، این نام‌ها منحصراً برای برند مستقل، پریمیوم و اینستاگرامی شما مهندسی شده‌اند. این نام‌ها کوتاه، دارای قابلیت ثبت، و از نظر گرافیکی برای طراحی لوگو عالی هستند.
+                </p>
+            </div>
+            
+            <div class="mb-6 flex flex-wrap gap-2">
+                 <button onclick="filterNames('all')" class="px-4 py-1 rounded-full text-xs font-bold bg-gray-900 text-white">همه</button>
+                 <button onclick="filterNames('italian')" class="px-4 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-800 hover:bg-gray-300">تم ایتالیایی / لوکس</button>
+                 <button onclick="filterNames('modern')" class="px-4 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-800 hover:bg-gray-300">مدرن / مینیمال</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="names-grid">
+                <!-- Names will be injected here via JS -->
+            </div>
+            
+            <div class="mt-12 bg-gradient-to-r from-amber-50 to-white border border-amber-200 p-8 rounded-2xl text-center">
+                <h2 class="text-2xl font-black text-amber-800 mb-4">توصیه نهایی استراتژیست برند</h2>
+                <p class="text-gray-700 max-w-2xl mx-auto leading-relaxed font-medium">
+                    برای رسیدن به جایگاه «مگابرند زنجیره‌ای و لوکس‌ترین در ایران»، ناف برند جدید را از «کاف» ببرید. نامی مانند <strong>Velluto</strong> یا <strong>Léze</strong> را انتخاب کنید. یک پالت رنگی مینیمال (مثل کرم استخوانی و آبی یخی) در نظر بگیرید، طراحی شعب را شبیه به گالری‌های جواهر یا بوتیک‌های فشن اجرا کنید، و روی کیفیت پرزنتیشن محصول متمرکز شوید. مشتری برای نام مستقل و تجربه لوکس، حاضر است دو برابر قیمت یک بستنی در کافه پول پرداخت کند.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Data for Proposals
+        const proposedNames = [
+            { name: "Velluto", fa: "ولوتو", category: "italian", desc: "ایتالیایی به معنای مخمل. القای حس بی‌نظیر نرمی، لطافت بستنی و جایگاه فوق‌لوکس. آوای بین‌المللی بسیار قوی." },
+            { name: "Léze", fa: "لِزه", category: "modern", desc: "برگرفته از لذت و Laze. بسیار کوتاه، مدرن، فرانسوی‌طور و به شدت اینستاگرامی. مناسب لوگوی مینیمال." },
+            { name: "Cremia", fa: "کِرمیا", category: "italian", desc: "تداعی‌کننده خامه خالص (Cream) و پریمیوم بودن. در ژاپن نام یک بستنی فوق‌لوکس است. آوای زنانه و شیک." },
+            { name: "Glacage", fa: "گلاساژ", category: "modern", desc: "فرانسوی، لایه درخشان روی دسرها. حس براق بودن، خنکی و دیزرت‌های لوکس پاریسی را می‌دهد." },
+            { name: "Celesto", fa: "سلستو", category: "italian", desc: "به معنای آسمانی و بهشتی. القای کیفیت فراتر از زمین و لذت خالص. تلفظ بسیار راحت در ایران." },
+            { name: "Aura", fa: "آئورا", category: "modern", desc: "هاله و اتمسفر. نامی بسیار انتزاعی، ترند بین نسل Z، رازآلود و مناسب برای ایجاد یک کلاب مشتریان لوکس." },
+            { name: "Novic", fa: "نوویک", category: "modern", desc: "ترکیب Nov (جدید) و Ic (یخ). ساختگی، تیز، بسیار مدرن و مناسب برای فرانچایزهای گسترده." },
+            { name: "Zefir", fa: "زِفیر", category: "modern", desc: "نسیم ملایم / نوعی شیرینی پفکی. حس سبکی، خنکی و بافت هوادار بستنی را مخابره می‌کند." },
+            { name: "Rivo", fa: "ریوو", category: "italian", desc: "تداعی‌کننده رود (River) و پیچش مایعات لطیف. بسیار کوتاه، قدرتمند در تابلو و گرافیک." },
+            { name: "Sucree", fa: "سوکره", category: "modern", desc: "فرانسوی به معنای شیرین. در کلاس برندهای سطح بالای دیزرت در دبی و اروپا." },
+            { name: "Gelux", fa: "جِلوکس", category: "italian", desc: "ترکیب Gelato و Luxury. مستقیم‌ترین نام ممکن. شاید کمی تجاری باشد اما سرعت برندسازی بالایی دارد." },
+            { name: "Melto", fa: "ملتو", category: "modern", desc: "نسخه ایتالیایی/مدرن شده کلمه Melt. آوای اکشن و هوس‌انگیز (آب شدن بستنی در دهان)." },
+            { name: "Alveo", fa: "آلوئو", category: "modern", desc: "آوای توخالی و گرد که حس اسکوپ بستنی را در دهان ایجاد می‌کند. بسیار لوکس و ساختگی." },
+            { name: "Yuki", fa: "یوکی", category: "modern", desc: "ژاپنی به معنای برف. فوق‌العاده ترند برای نسل Z، مینیمال، مناسب طراحی کانسپت استور." },
+            { name: "Swilla", fa: "سویلا", category: "modern", desc: "ترکیب Swirl (پیچش) و Vanilla. فانتزی، نرم، و بسیار مناسب برای بستنی‌های سافت‌سرو." },
+            { name: "Freddo", fa: "فردو", category: "italian", desc: "ایتالیایی به معنای سرد. یک نام کلاسیک، قدرتمند، و تثبیت شده در صنعت قهوه/بستنی اروپا." },
+            { name: "Lumi", fa: "لومی", category: "modern", desc: "درخشان و نورانی. القای حس طراوت، شادی و برندهای مدرن اسکاندیناوی." },
+            { name: "Brisa", fa: "بریزا", category: "italian", desc: "نسیم خنک در زبان‌های لاتین. انتقال حس خنکی و تازگی بدون استفاده از کلمات مستقیم یخی." },
+            { name: "Neva", fa: "نوا", category: "modern", desc: "ریشه لاتین مرتبط با برف. بسیار شیک، مناسب برای بانوان و نسل جوان." },
+            { name: "Mio", fa: "میو (جلاتو)", category: "italian", desc: "در ایتالیایی یعنی 'مال من'. ایجاد حس صمیمیت در عین حفظ ساختار لوکس و مینیمال." }
+        ];
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            // Show targeted section
+            const target = document.getElementById('content-' + tabId);
+            target.classList.remove('hidden');
+            target.classList.add('block');
+            
+            // Update active tab styling
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-500');
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-gray-500');
+
+            // Render Chart only when its tab is active to ensure proper sizing
+            if(tabId === 'evaluation' && !window.chartRendered) {
+                renderChart();
+                window.chartRendered = true;
+            }
+        }
+
+        // Render Name Grid
+        function renderNames(names) {
+            const grid = document.getElementById('names-grid');
+            grid.innerHTML = '';
+            names.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-gray-300 transition-all duration-300 group";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-2xl font-black text-gray-900 group-hover:text-amber-600 transition-colors">${item.name}</h3>
+                        <span class="text-sm font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">${item.fa}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 leading-relaxed">${item.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter Logic
+        function filterNames(category) {
+            if(category === 'all') {
+                renderNames(proposedNames);
+            } else {
+                const filtered = proposedNames.filter(n => n.category === category);
+                renderNames(filtered);
+            }
+        }
+
+        // Chart.js Setup
+        function renderChart() {
+            const ctx = document.getElementById('evaluationChart').getContext('2d');
+            
+            // Configure Chart.js global defaults for Persian font
+            Chart.defaults.font.family = "'Vazirmatn', sans-serif";
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['لوکس بودن', 'مدرن و ترند بودن', 'پتانسیل جهانی', 'تداعی حس بستنی', 'قدرت برند مستقل'],
+                    datasets: [
+                        {
+                            label: 'کاف جلاتو',
+                            data: [50, 40, 30, 80, 20],
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            pointBackgroundColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'پیچک',
+                            data: [20, 20, 10, 60, 50],
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            pointBackgroundColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'کاف ملت',
+                            data: [40, 60, 40, 50, 20],
+                            backgroundColor: 'rgba(255, 206, 86, 0.2)',
+                            borderColor: 'rgba(255, 206, 86, 1)',
+                            pointBackgroundColor: 'rgba(255, 206, 86, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'ایده‌آل (مثال: Velluto)',
+                            data: [95, 90, 100, 85, 100],
+                            backgroundColor: 'rgba(212, 175, 55, 0.2)', // Gold
+                            borderColor: 'rgba(212, 175, 55, 1)',
+                            pointBackgroundColor: 'rgba(212, 175, 55, 1)',
+                            borderWidth: 3,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0,0,0,0.1)' },
+                            grid: { color: 'rgba(0,0,0,0.1)' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Vazirmatn', sans-serif", weight: 'bold' },
+                                color: '#4b5563'
+                            },
+                            ticks: {
+                                beginAtZero: true,
+                                max: 100,
+                                stepSize: 20,
+                                display: false // hide numbers to keep it clean
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: "'Vazirmatn', sans-serif" },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            bodyFont: { family: "'Vazirmatn', sans-serif" },
+                            titleFont: { family: "'Vazirmatn', sans-serif" }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNames(proposedNames);
+        });
+    </script>
+    <style>
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>
